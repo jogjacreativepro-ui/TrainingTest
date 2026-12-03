@@ -1,0 +1,101 @@
+import {
+  BookOpenIcon,
+  CalendarDaysIcon,
+  FileTextIcon,
+  FolderTreeIcon,
+  HistoryIcon,
+  HouseIcon,
+  ImageIcon,
+  ImagesIcon,
+  InboxIcon,
+  LayoutDashboardIcon,
+  LayoutListIcon,
+  MenuIcon,
+  MessageSquareQuoteIcon,
+  NewspaperIcon,
+  PhoneIcon,
+  Settings2Icon,
+  SignpostIcon,
+  BriefcaseBusinessIcon,
+  UsersIcon,
+  type LucideIcon,
+} from "lucide-react";
+
+export type AdminModule = {
+  // Segmen URL di bawah /admin; "" = dashboard.
+  slug: string;
+  label: string;
+  icon: LucideIcon;
+  // false = belum dibuat; halaman menampilkan "Belum tersedia".
+  available: boolean;
+};
+
+export type AdminNavGroup = { label: string; modules: AdminModule[] };
+
+// Modul mengikuti PRD 6.1.
+export const ADMIN_NAV: AdminNavGroup[] = [
+  {
+    label: "Umum",
+    modules: [{ slug: "", label: "Dashboard", icon: LayoutDashboardIcon, available: true }],
+  },
+  {
+    label: "Situs",
+    modules: [
+      { slug: "settings", label: "Pengaturan situs", icon: Settings2Icon, available: true },
+      { slug: "navigation", label: "Navigasi", icon: MenuIcon, available: true },
+      { slug: "home", label: "Beranda", icon: HouseIcon, available: true },
+      { slug: "pages", label: "Halaman", icon: FileTextIcon, available: true },
+      { slug: "services", label: "Layanan", icon: LayoutListIcon, available: true },
+    ],
+  },
+  {
+    label: "Katalog",
+    modules: [
+      { slug: "categories", label: "Kategori", icon: FolderTreeIcon, available: true },
+      { slug: "trainings", label: "Pelatihan", icon: BookOpenIcon, available: true },
+      { slug: "schedules", label: "Jadwal", icon: CalendarDaysIcon, available: true },
+    ],
+  },
+  {
+    label: "Publikasi",
+    modules: [{ slug: "articles", label: "Artikel", icon: NewspaperIcon, available: true }],
+  },
+  {
+    label: "Konten pendukung",
+    modules: [
+      { slug: "clients", label: "Klien", icon: BriefcaseBusinessIcon, available: true },
+      { slug: "testimonials", label: "Testimoni", icon: MessageSquareQuoteIcon, available: true },
+      { slug: "portfolio", label: "Portofolio", icon: ImageIcon, available: true },
+      { slug: "marketing", label: "Kontak marketing", icon: PhoneIcon, available: true },
+      { slug: "media", label: "Media library", icon: ImagesIcon, available: true },
+    ],
+  },
+  {
+    label: "Masuk",
+    modules: [{ slug: "inquiries", label: "Inquiry", icon: InboxIcon, available: true }],
+  },
+  {
+    label: "Sistem",
+    modules: [
+      { slug: "seo", label: "SEO & redirect", icon: SignpostIcon, available: false },
+      { slug: "accounts", label: "Akun admin", icon: UsersIcon, available: false },
+      { slug: "audit-log", label: "Audit log", icon: HistoryIcon, available: false },
+    ],
+  },
+];
+
+export const ADMIN_MODULES: AdminModule[] = ADMIN_NAV.flatMap((group) => group.modules);
+
+export function adminModuleHref(adminModule: Pick<AdminModule, "slug">): string {
+  return adminModule.slug ? `/admin/${adminModule.slug}` : "/admin";
+}
+
+export function findAdminModule(slug: string): AdminModule | undefined {
+  return ADMIN_MODULES.find((adminModule) => adminModule.slug === slug);
+}
+
+// Modul aktif dari pathname, mis. /admin/media/123 -> Media library.
+export function moduleFromPathname(pathname: string): AdminModule | undefined {
+  const segment = pathname.replace(/^\/admin\/?/, "").split("/")[0] ?? "";
+  return findAdminModule(segment);
+}
